@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Backprop Intuition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <link rel="stylesheet" href="https://unpkg.com/reveal.js@5.0.4/dist/reset.css">
+    <link rel="stylesheet" href="https://unpkg.com/reveal.js@5.0.4/dist/reveal.css">
+    <link rel="stylesheet" href="https://unpkg.com/reveal.js@5.0.4/dist/theme/dracula.css">
+
+    <style>
+        .reveal h1, .reveal h2, .reveal h3 {
+            text-transform: none; /* Keeps the casing natural */
+        }
+        .highlight { color: #ff79c6; font-weight: bold; }
+        .math-box { 
+            background: rgba(255, 255, 255, 0.1); 
+            padding: 20px; 
+            border-radius: 10px; 
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <section>
+                <h1>Backprop Intuition</h1>
+                <h3>How Models Learn Features</h3>
+                <p>From Darts to the Chain Rule</p>
+            </section>
+
+            <section>
+                <h2>The Dart Analogy 🎯</h2>
+                <p>Think of backpropagation as a <span class="highlight">blame-and-improve</span> system.</p>
+                <ul>
+                    <li class="fragment">You throw a dart and miss.</li>
+                    <li class="fragment">You ask: <em>Too far left? Too much force?</em></li>
+                    <li class="fragment">You adjust slightly and throw again.</li>
+                </ul>
+                <p class="fragment">Backprop does this for millions of tiny decisions at once.</p>
+            </section>
+
+            <section>
+                <h2>How Features Emerge</h2>
+                <p>Backprop doesn't say "Learn edges" or "Learn eyes".</p>
+                <p>Instead, it says:</p>
+                <blockquote class="fragment">"Whatever helped reduce the error — do more of that."</blockquote>
+                <p class="fragment">Over thousands of updates, useful detectors survive and strengthen. Bad or noisy patterns disappear.</p>
+            </section>
+
+            <section>
+                <h2>A Tiny 1-Layer Example</h2>
+                <p>Input: \( x = 2 \)</p>
+                <p>Weight: \( w = 0.5 \) <span style="font-size: 0.6em; color: gray;">(What we want to learn)</span></p>
+                <p>Prediction: \( y_{pred} = w \times x = 1 \)</p>
+                <div class="fragment">
+                    <hr>
+                    <p>True Answer: <span class="highlight">\( y_{true} = 4 \)</span></p>
+                    <p>Clearly, our prediction is too small!</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>Step 1: Measure the Error</h2>
+                <p>Let's use Squared Error (Loss):</p>
+                <div class="math-box">
+                    \[ \text{Loss} = (y_{pred} - y_{true})^2 \]
+                </div>
+                <p class="fragment">
+                    \( (1 - 4)^2 = (-3)^2 = 9 \)
+                </p>
+                <p class="fragment highlight">Big error &rarr; We need to fix the weight.</p>
+            </section>
+
+            <section>
+                <h2>Step 2: The Gradient Formula</h2>
+                <p>Backprop calculates exactly how to adjust the weight:</p>
+                <div class="math-box">
+                    \[ \frac{d\text{Loss}}{dw} = 2(y_{pred} - y_{true})x \]
+                </div>
+                <p class="fragment">Wait, where does this come from?</p>
+                <p class="fragment highlight">Calculus + The Chain Rule!</p>
+            </section>
+
+            <section>
+                <section>
+                    <h2>The Chain Rule (Part 1)</h2>
+                    <p>Dependency chain: \( w \rightarrow y_{pred} \rightarrow \text{Loss} \)</p>
+                    <div class="math-box">
+                        \[ \frac{d\text{Loss}}{dw} = \frac{d\text{Loss}}{dy_{pred}} \times \frac{dy_{pred}}{dw} \]
+                    </div>
+                    <p>Break the complex dependency into small, easy pieces.</p>
+                </section>
+                <section>
+                    <h2>The Chain Rule (Part 2)</h2>
+                    <p><strong>Piece A:</strong> Derivative of Loss wrt Prediction</p>
+                    <p>\( \text{Loss} = (y_{pred} - y_{true})^2 \)</p>
+                    <p class="highlight">\( \frac{d\text{Loss}}{dy_{pred}} = 2(y_{pred} - y_{true}) \)</p>
+                    <hr>
+                    <p><strong>Piece B:</strong> Derivative of Prediction wrt Weight</p>
+                    <p>\( y_{pred} = w \times x \)</p>
+                    <p class="highlight">\( \frac{dy_{pred}}{dw} = x \)</p>
+                </section>
+                <section>
+                    <h2>The Chain Rule (Part 3)</h2>
+                    <p>Multiply them together!</p>
+                    <div class="math-box">
+                        \[ \frac{d\text{Loss}}{dw} = 2(y_{pred} - y_{true}) \times x \]
+                    </div>
+                </section>
+            </section>
+
+            <section>
+                <h2>Translating Math to Intuition</h2>
+                <div class="math-box">
+                    \[ 2 \times \underbrace{(y_{pred} - y_{true})}_{\text{How wrong you are}} \times \underbrace{x}_{\text{Input influence}} \]
+                </div>
+                <ul>
+                    <li class="fragment">If the <strong>error is large</strong>, adjust more.</li>
+                    <li class="fragment">If the <strong>input was strong</strong>, it had more influence, so adjust more.</li>
+                </ul>
+                <p class="fragment highlight">This is exactly what we want!</p>
+            </section>
+
+            <section>
+                <h2>Step 3: The Weight Update</h2>
+                <p>Let's plug in our numbers: \( x=2, y_{pred}=1, y_{true}=4 \)</p>
+                <p>\( \frac{d\text{Loss}}{dw} = 2(1 - 4)(2) = -12 \)</p>
+                <p class="fragment">Negative sign means we must <strong>increase</strong> the weight.</p>
+                <div class="fragment">
+                    <hr>
+                    <p>\( w_{new} = w - (\text{learning rate} \times \text{gradient}) \)</p>
+                    <p>\( w_{new} = 0.5 - 0.1(-12) = 1.7 \)</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>Did it work?</h2>
+                <p>Old prediction: \( 0.5 \times 2 = 1 \)</p>
+                <p>New prediction: <span class="highlight">\( 1.7 \times 2 = 3.4 \)</span></p>
+                <p class="fragment">We are much closer to the true answer (4) after just one single step.</p>
+                <p class="fragment"><strong>In big networks, this exact idea repeats with millions of weights at once.</strong></p>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/reveal.js@5.0.4/dist/reveal.js"></script>
+    <script src="https://unpkg.com/reveal.js@5.0.4/plugin/math/math.js"></script>
+    <script>
+        Reveal.initialize({
+            controls: true,
+            progress: true,
+            center: true,
+            hash: true,
+            transition: 'slide', // none/fade/slide/convex/concave/zoom
+            plugins: [ RevealMath.MathJax3 ]
+        });
+    </script>
+</body>
+</html>
